@@ -15,6 +15,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSToolbarDelegate, NSWind
   var baseURL: URL?
   var pending: [(String, String)] = []
   var isStarting = false
+  var isInstallingJulia = false
   var sessionStatus = "No notebooks"
   var quitting = false
   var status: NSStatusItem?
@@ -111,6 +112,11 @@ final class Launcher: NSObject, NSApplicationDelegate, NSToolbarDelegate, NSWind
   func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
     quitting = true
     usagePoller.setActive(false)
+    // Let Juliaup finish writing its installation before quitting.
+    if isInstallingJulia {
+      updateSessionStatus("Finishing Julia installation before quitting…")
+      return .terminateLater
+    }
     guard let p = process, p.isRunning else { return .terminateNow }
     try? input?.fileHandleForWriting.close()
     DispatchQueue.main.asyncAfter(deadline: .now() + 15) { if p.isRunning { p.interrupt() } }

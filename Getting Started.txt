@@ -4,8 +4,10 @@ Requires macOS 12+ and Julia 1.10+
 Includes native Apple Silicon and Intel executables.
 
 1. Copy Pluto Launcher.app to Applications and open it.
-2. Julia is detected automatically. If it cannot be found, choose your Julia
-   app or executable, or use Download Julia to visit julialang.org/downloads.
+2. Julia is detected automatically. If it cannot be found, click Install Julia.
+   The launcher installs Juliaup (the official Julia installer) and Julia for
+   you. No Terminal commands are needed. You can also choose an existing Julia
+   app or executable.
 3. On first launch, Pluto is downloaded and prepared automatically. Allow a
    few minutes and keep your internet connection available. Later launches
    reuse this setup.
@@ -64,6 +66,6 @@ Do not disable Gatekeeper. Public distribution should use a Developer ID-signed,
 notarized release.
 Apple's instructions: https://support.apple.com/en-us/102445
 
-Julia installation: https://julialang.org/downloads/
+Juliaup installation: https://julialang.org/install/
 Pluto and its traffic-light artwork: https://github.com/JuliaPluto/Pluto.jl
 The bundled Pluto-LICENSE.txt contains the upstream MIT license.

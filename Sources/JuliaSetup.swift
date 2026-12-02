@@ -30,16 +30,43 @@ extension Launcher {
     let prompt = NSAlert()
     prompt.messageText = "Julia 1.10 or newer is required"
     prompt.informativeText =
-      "Install Julia, or select an existing Julia app or executable. Pluto will be set up automatically on first launch."
+      "Install Julia using Juliaup, the official Julia installer. Then Pluto will be set up and your notebook will open automatically. Internet access and several minutes are needed."
+    prompt.addButton(withTitle: "Install Julia")
     prompt.addButton(withTitle: "Choose Julia…")
-    prompt.addButton(withTitle: "Download Julia")
     prompt.addButton(withTitle: "Cancel")
     switch prompt.runModal() {
-    case .alertFirstButtonReturn: chooseJulia()
-    case .alertSecondButtonReturn:
-      pending.removeAll()
-      NSWorkspace.shared.open(URL(string: "https://julialang.org/downloads/")!)
+    case .alertFirstButtonReturn: installJulia()
+    case .alertSecondButtonReturn: chooseJulia()
     default: pending.removeAll()
+    }
+  }
+
+  func installJulia() {
+    guard !isStarting, process == nil else { return }
+    isStarting = true
+    isInstallingJulia = true
+    updateSessionStatus("Installing Julia via Juliaup…")
+    DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+      let result = Result { try JuliaInstaller.install() }
+      DispatchQueue.main.async {
+        guard let self else { return }
+        self.isStarting = false
+        self.isInstallingJulia = false
+        if self.quitting {
+          NSApp.reply(toApplicationShouldTerminate: true)
+          return
+        }
+        switch result {
+        case .success(let installation):
+          UserDefaults.standard.set(installation.executable.path, forKey: JuliaRuntime.preferenceKey)
+          self.launch(installation)
+        case .failure(let error):
+          self.updateSessionStatus("Julia setup failed")
+          self.alert("Could not install Julia",
+            "Check your internet connection and available disk space, then try again.\n\n" + error.localizedDescription)
+          self.promptForJulia()
+        }
+      }
     }
   }
 

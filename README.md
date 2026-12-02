@@ -10,13 +10,13 @@ shows paths, private editor links, run progress, and per-notebook controls.
 
 1. Download `Pluto-Launcher-…-macOS-universal.zip` from the release assets.
 2. Unzip it and drag **Pluto Launcher.app** into **Applications**.
-3. Open the app. It detects Julia or offers a chooser and a link to install it.
+3. Open the app. It detects Julia or offers **Install Julia** to set up Juliaup and Julia automatically.
 4. Allow Pluto to finish its first-time setup, then use the folder button to open
    a notebook or **+** to create one.
 
 Requires **macOS 12 or later** and **Julia 1.10–1.x**. The app contains Apple
 Silicon and Intel executables. Internet access is needed for initial Pluto setup
-and any notebook packages that are not already installed. Julia is not bundled.
+and any notebook packages that are not already installed. Julia is not bundled; the first-launch installer downloads it when needed.
 Windows and Linux desktop applications are not included.
 
 ### macOS security notice
@@ -92,6 +92,7 @@ are separate steps for distribution.
 - `Sources/Usage.swift`: native RSS and all-thread CPU readings and a visibility-gated five-second timer.
 - `Sources/JuliaRuntime.swift`: executable discovery and version validation.
 - `Sources/JuliaSetup.swift`: first-run UI and saved Julia selection.
+- `Sources/JuliaInstaller.swift`: official Juliaup installation and Julia provisioning.
 - `Sources/main.swift`: AppKit entry point.
 - `Resources/bootstrap.jl`: idempotent setup of the dedicated Pluto environment.
 - `Resources/server.jl`: Pluto session, commands, and periodic snapshots.
@@ -120,8 +121,14 @@ packages and reuses them thereafter; it never adds Pluto to the default project.
 The normal Julia package depot remains shared. Setup retries after interruption
 or network failure; changing Julia does not erase older environments.
 
-The app does not install Julia itself: the missing-Julia prompt links to the
-official installer and also offers a file chooser. No file association is changed
+If Julia is missing, **Install Julia** runs the official installer from
+`https://install.julialang.org`, installs Juliaup and its `release` channel,
+then prepares Pluto and opens any waiting notebook. No Terminal commands or
+administrator password are needed. New installations leave shell startup files
+unchanged. Existing Juliaup installations keep their default channel; the launcher
+saves the installed release executable for its own use. **Choose Julia…** remains
+available for manual installations. Installation failures can be retried.
+Quitting during installation waits for Juliaup to finish. No file association is changed
 automatically on colleagues' Macs. The package is ad-hoc signed, not notarized.
 See `Getting Started.txt` for installation and macOS download-security details.
 
@@ -184,11 +191,16 @@ python3 Tests/test_setup.py
 PLUTO_TEST_CLEAN_DEPOT=1 python3 Tests/test_setup.py
 xcrun swiftc Sources/JuliaRuntime.swift Tests/Discovery/main.swift -o /tmp/pluto-discovery-test
 /tmp/pluto-discovery-test
+xcrun swiftc Sources/JuliaRuntime.swift Sources/JuliaInstaller.swift Tests/Installer/main.swift -o /tmp/pluto-installer-test
+/tmp/pluto-installer-test
 ```
 
 The clean-depot test downloads packages into a disposable directory, then checks
 an offline relaunch using the same manifest. Discovery tests cover Juliaup, app
 bundles, custom paths, saved preference priority, failed executables and timeouts.
+Installer tests simulate fresh and existing Juliaup installations, verify that
+existing defaults are preserved, and check failure propagation and temporary-file
+cleanup. They do not download Julia or modify your installation.
 
 ## Memory sampling
 
