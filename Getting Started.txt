@@ -1,0 +1,69 @@
+PLUTO LAUNCHER
+
+Requires macOS 12+ and Julia 1.10+
+Includes native Apple Silicon and Intel executables.
+
+1. Copy Pluto Launcher.app to Applications and open it.
+2. Julia is detected automatically. If it cannot be found, choose your Julia
+   app or executable, or use Download Julia to visit julialang.org/downloads.
+3. On first launch, Pluto is downloaded and prepared automatically. Allow a
+   few minutes and keep your internet connection available. Later launches
+   reuse this setup.
+4. Use the folder button to open a notebook, or + to create one.
+
+DOUBLE-CLICK NOTEBOOKS
+In Finder, select a .jl file, choose Get Info, set Open with to Pluto Launcher,
+and click Change All. This affects all .jl files. Ordinary Julia scripts are
+not Pluto notebooks; open them in your editor using Open With.
+
+JULIA AND PLUTO
+Juliaup, Homebrew, Julia on PATH, and Julia apps in /Applications or
+~/Applications are detected. Choose Julia… in the app menu supports custom
+locations; changes made during a session apply on the next launch.
+
+The launcher owns a dedicated environment in:
+~/Library/Application Support/Pluto Launcher/environments/
+Packages use Julia's normal depot (usually ~/.julia). Your default Julia
+project is not modified. Notebook package environments work as usual.
+
+If setup fails, check the connection and disk space, then relaunch; setup is
+safe to retry. A notebook may also need internet access for its own packages.
+
+CONTROLS
+Closing the window keeps notebooks running. Quit the app to stop them all.
+Stop frees one notebook's worker. Interrupt attempts to halt its computation.
+Status shows finished/total cells for the current run, with errors separately.
+Stop does not delete notebook files.
+Changes saved by an external editor are automatically reloaded by Pluto.
+RAM is resident memory (RSS). CPU covers all worker threads; 100% means one
+fully occupied core. Both refresh every five seconds
+only while the window is visible. Sampling pauses when the window is hidden,
+minimized, closed, or fully covered. RSS excludes subprocesses and can differ
+from Activity Monitor’s Memory figure. CPU excludes child processes and GPU
+activity. CPU — appears until two visible samples are available.
+
+SETTINGS
+Choose Settings… (⌘,) in the Pluto Launcher menu. Enter pixel values for width,
+text/code sizes, cell spacing, and side margins; press Return or leave the field
+to apply. Width 0 fills the window. Use Pluto default removes each override.
+Choose fonts and colors using the native macOS panels. Code text color preserves
+syntax highlighting. Font-panel size changes also update the matching size field.
+Layout supports stacked cells, code left/output right, or output left/code right.
+Two columns apply to visible code at window widths of at least 900 px; folded
+cells stay folded. Choose a wider notebook for more room in each column.
+Appearance changes apply live, are remembered on this Mac, and do not edit
+notebook files or rerun cells. Reset to Defaults also restores the default browser.
+Browser choice applies to future notebook openings and each session's Open
+button; existing browser tabs stay where they are.
+
+MACOS DOWNLOAD SECURITY
+This colleague-sharing build is ad-hoc signed, not Apple-notarized. macOS may
+block the downloaded app. Only if you trust the sender, use the macOS Privacy
+& Security "Open Anyway" flow. Organization-managed Macs may require IT approval.
+Do not disable Gatekeeper. Public distribution should use a Developer ID-signed,
+notarized release.
+Apple's instructions: https://support.apple.com/en-us/102445
+
+Julia installation: https://julialang.org/downloads/
+Pluto and its traffic-light artwork: https://github.com/JuliaPluto/Pluto.jl
+The bundled Pluto-LICENSE.txt contains the upstream MIT license.
