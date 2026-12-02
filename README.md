@@ -47,6 +47,28 @@ for an override; **Width = 0** uses the full window. Side margins control paddin
 inside that width. Appearance preferences do not edit notebooks or rerun cells.
 Closing the launcher window keeps notebooks running; quitting stops them.
 
+## Screenshots
+
+These screenshots use synthetic demo notebooks. The demo server has been stopped,
+so the session links shown below are inactive.
+
+### Notebook sessions
+
+Track progress, RAM, and CPU usage, and open, interrupt, or stop each notebook.
+
+![Notebook sessions with progress and resource usage](docs/screenshots/sessions.jpg)
+
+### Appearance settings
+
+Choose a browser, adjust dimensions, fonts, and colors, or return to Pluto defaults.
+Changes appear live without modifying notebook files.
+
+<img src="docs/screenshots/settings.jpg" alt="Native appearance settings" width="600">
+
+### Code and output side by side
+
+![Synthetic sine-wave notebook with a two-column layout](docs/screenshots/notebook.jpg)
+
 ## Build
 
 Requires macOS, Python 3, and the Xcode Command Line Tools. No third-party Swift packages.
