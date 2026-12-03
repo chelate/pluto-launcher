@@ -48,7 +48,7 @@ public static class Runtime
             RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
             WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) };
         info.Environment["JULIA_PROJECT"] = "@stdlib";
-        info.Environment["JULIA_LOAD_PATH"] = "@:@stdlib";
+        info.Environment["JULIA_LOAD_PATH"] = "@" + Path.PathSeparator + "@stdlib";
         info.Environment["JULIA_NUM_THREADS"] = "auto";
         return info;
     }

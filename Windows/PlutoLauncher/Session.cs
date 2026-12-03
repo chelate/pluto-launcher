@@ -9,6 +9,8 @@ public sealed class Session
     private Process? process;
     private readonly SemaphoreSlim writes = new(1);
     private readonly StringBuilder log = new();
+    private readonly object logLock = new();
+    private string LogText { get { lock (logLock) return log.ToString(); } }
     private TaskCompletionSource ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool stopping;
     public event Action<string>? Status;
@@ -18,7 +20,7 @@ public sealed class Session
     public bool Running => process is { HasExited: false };
     public async Task StartAsync(string executable, string css)
     {
-        ready = new(TaskCreationOptions.RunContinuationsAsynchronously); stopping = false; log.Clear();
+        ready = new(TaskCreationOptions.RunContinuationsAsynchronously); stopping = false; lock (logLock) log.Clear();
         var p = new Process { StartInfo = Runtime.StartInfo(executable) };
         p.StartInfo.Environment["PLUTO_LAUNCHER_CSS"] = css;
         foreach (var argument in new[] { "--startup-file=no", "--history-file=no",
@@ -33,9 +35,9 @@ public sealed class Session
     private async Task ObserveExitAsync(Process p)
     {
         await p.WaitForExitAsync();
-        ready.TrySetException(new IOException("Julia stopped during setup. " + log));
+        ready.TrySetException(new IOException("Julia stopped during setup. " + LogText));
         Notebooks?.Invoke([]); Status?.Invoke("Pluto stopped");
-        if (!stopping && ready.Task.IsCompletedSuccessfully) Error?.Invoke("Julia stopped. " + log);
+        if (!stopping && ready.Task.IsCompletedSuccessfully) Error?.Invoke("Julia stopped. " + LogText);
     }
     private async Task ReadAsync(StreamReader reader, bool protocol)
     {
@@ -44,7 +46,7 @@ public sealed class Session
             while (await reader.ReadLineAsync() is { } line)
             {
                 if (!protocol || !line.StartsWith("PLUTO_"))
-                { log.AppendLine(line); if (log.Length > 6000) log.Remove(0, log.Length - 3000); continue; }
+                { lock (logLock) { log.AppendLine(line); if (log.Length > 6000) log.Remove(0, log.Length - 3000); } continue; }
                 var split = line.IndexOf('='); if (split < 0) continue;
                 var value = line[(split + 1)..];
                 switch (line[..split])

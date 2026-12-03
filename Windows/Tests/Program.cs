@@ -10,7 +10,8 @@ Check(parsed.Single().Path == path && parsed.Single().Pid == 123, "Unicode proto
 Check(Session.ParseNotebooks(B64("")).Length == 0, "Empty notebook list");
 Check(new Appearance { Width = 0, Margins = 0, Columns = 1 }.Css().Contains("max-width: 100%"), "Full width");
 Check(!new Appearance { Width = -1, Code = 999 }.Css().Contains("999"), "Invalid dimensions excluded");
-Console.WriteLine("PASS: protocol and appearance");
+Check(Runtime.StartInfo("julia").Environment["JULIA_LOAD_PATH"] == "@;@stdlib", "Windows Julia load-path separator");
+Console.WriteLine("PASS: protocol, appearance and Windows runtime environment");
 if (!args.Contains("--integration")) return;
 var executable = await Runtime.FindAsync() ?? throw new Exception("Julia not found");
 var session = new Session();
