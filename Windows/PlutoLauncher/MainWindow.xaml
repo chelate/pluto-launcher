@@ -1,0 +1,9 @@
+<Window x:Class="PlutoLauncher.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Icon="Assets/Pluto.png" Title="Pluto Launcher" Width="900" Height="580" MinWidth="680" MinHeight="350" Background="#F5F5F5">
+<DockPanel Margin="16">
+<StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+<Button Content="Open…" Click="OpenClicked"/><Button Content="＋ New" Click="NewClicked" Foreground="ForestGreen"/>
+<Button Content="Settings…" Click="SettingsClicked"/><Button Content="Julia setup…" Click="JuliaClicked"/>
+</StackPanel>
+<TextBlock x:Name="StatusLabel" DockPanel.Dock="Bottom" Margin="4,12,4,0" Foreground="#666" Text="Finding Julia…"/>
+<ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Rows"/></ScrollViewer>
+</DockPanel></Window>

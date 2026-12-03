@@ -1,0 +1,35 @@
+name: Windows preview
+on:
+  workflow_dispatch:
+  push:
+    paths: ['Windows/**', 'Resources/**', '.github/workflows/windows.yml']
+  pull_request:
+    paths: ['Windows/**', 'Resources/**', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  build-test:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.11'
+      - name: Test Windows runtime and protocol
+        run: dotnet run --project Windows/Tests -c Release -- --integration
+      - name: Publish standalone x64 app
+        run: dotnet publish Windows/PlutoLauncher -c Release -r win-x64 --self-contained true -o Windows/artifacts/app
+      - name: Package preview and validate MSIX
+        shell: pwsh
+        run: ./Windows/package.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pluto-Launcher-Windows-preview-x64
+          path: |
+            Windows/artifacts/*.zip
+            Windows/artifacts/*.msix
+          if-no-files-found: error

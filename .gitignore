@@ -5,3 +5,7 @@ __pycache__/
 *.pyc
 *.log
 Tests/Manifest.toml
+
+Windows/**/bin/
+Windows/**/obj/
+Windows/artifacts/
