@@ -115,7 +115,7 @@ skipped. Detection runs off the main thread and requires Julia 1.10–1.x.
 
 The bootstrap script activates an app-owned environment under
 `~/Library/Application Support/Pluto Launcher/environments/`, separated by Julia
-minor version and architecture. Pluto is pinned to 1.0.3 because progress and
+minor version and architecture. Pluto is pinned to 1.1.1 because progress and
 worker controls use its internal APIs. `Pkg.instantiate()` installs missing
 packages and reuses them thereafter; it never adds Pluto to the default project.
 The normal Julia package depot remains shared. Setup retries after interruption
@@ -132,7 +132,7 @@ Quitting during installation waits for Juliaup to finish. No file association is
 automatically on colleagues' Macs. The package is ad-hoc signed, not notarized.
 See `Getting Started.txt` for installation and macOS download-security details.
 
-Runtime-tested on Apple Silicon with Julia 1.11.6 / Pluto 1.0.3. Both CPU slices
+Runtime-tested on Apple Silicon with Julia 1.11.6 / Pluto 1.1.1. Both CPU slices
 are built and checked, but Intel execution and other Julia versions still need
 validation on colleagues' machines. Rerun the integration checks before changing
 the pinned Pluto version.
@@ -255,7 +255,7 @@ a settings change resolves it with the latest revision, then the tab subscribes
 again. There is no browser polling timer or additional server. Disconnected
 subscriptions are pruned by the existing status loop. Settings changes enter
 only through the launcher's stdin command pipe (`appearance`, base64 CSS).
-These internal Pluto APIs are covered by the pinned 1.0.3 environment and should
+These internal Pluto APIs are covered by the pinned 1.1.1 environment and should
 be checked when updating Pluto.
 
 Run `Tests/test_appearance.jl` in the Pluto environment to check initial state,

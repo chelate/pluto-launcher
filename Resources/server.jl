@@ -17,8 +17,7 @@ session = Pluto.ServerSession(; options=Pluto.Configuration.from_flat_kwargs(
     on_event = event -> begin
         RunProgress.event(event)
         if event isa Pluto.ServerStartEvent
-            # Match the bound loopback address. Pluto's localhost-only external
-            # availability check can display unrelated messages from that service.
+            # Use the same numeric loopback address as the server binding.
             address[] = string(Pluto.HTTP.URI(event.address; host="127.0.0.1"))
             emit("READY", address[])
         end

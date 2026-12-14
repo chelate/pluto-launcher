@@ -79,7 +79,7 @@ with tempfile.TemporaryDirectory(prefix='Pluto setup æ ') as folder:
     assert 'Setting up Pluto…' in first
     manifest = next(support.glob('environments/*/Manifest.toml'))
     project = manifest.with_name('Project.toml')
-    assert 'Pluto = "=1.0.3"' in project.read_text()
+    assert 'Pluto = "=1.1.1"' in project.read_text()
     original = manifest.read_bytes()
     second = launch(support, offline=True, depot=depot)
     assert 'Preparing Pluto…' in second

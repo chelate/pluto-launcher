@@ -10,7 +10,7 @@ try
     v"1.10" <= VERSION < v"2" || error("Julia 1.10 or newer is required.")
     root = only(ARGS)
     # Keep manifests separate across Julia minor versions and CPU architectures.
-    environment = joinpath(root, "environments", "pluto-1.0.3-julia-$(VERSION.major).$(VERSION.minor)-$(Sys.ARCH)")
+    environment = joinpath(root, "environments", "pluto-1.1.1-julia-$(VERSION.major).$(VERSION.minor)-$(Sys.ARCH)")
     mkpath(environment)
     project = joinpath(environment, "Project.toml")
     if !isfile(project)
@@ -19,7 +19,7 @@ try
         Pluto = "c3e4b0f8-55cb-11ea-2926-15256bba5781"
 
         [compat]
-        Pluto = "=1.0.3"
+        Pluto = "=1.1.1"
         """)
     end
     fresh = !isfile(joinpath(environment, "Manifest.toml"))
