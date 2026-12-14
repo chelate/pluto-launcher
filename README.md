@@ -17,7 +17,8 @@ shows paths, private editor links, run progress, and per-notebook controls.
 Requires **macOS 12 or later** and **Julia 1.10–1.x**. The app contains Apple
 Silicon and Intel executables. Internet access is needed for initial Pluto setup
 and any notebook packages that are not already installed. Julia is not bundled; the first-launch installer downloads it when needed.
-Windows and Linux desktop applications are not included.
+A [Windows development preview](Windows/README.md) is being tested separately.
+The release above is for macOS; Linux is not yet supported.
 
 ### macOS security notice
 
