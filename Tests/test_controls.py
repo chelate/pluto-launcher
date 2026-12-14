@@ -1,5 +1,5 @@
 import shutil
-import subprocess, tempfile, pathlib, time, threading, queue, base64, os, urllib.request
+import subprocess, tempfile, pathlib, time, threading, queue, base64, os, urllib.request, urllib.parse
 root=pathlib.Path(__file__).resolve().parent.parent
 command = [os.environ.get('JULIA') or shutil.which('julia') or str(pathlib.Path.home()/'.juliaup/bin/julia'), '--startup-file=no']
 if support := os.environ.get('PLUTO_TEST_BOOTSTRAP_SUPPORT'):
@@ -42,7 +42,8 @@ def gone(pid):
 def notebook(path,pidfile,sleep):
     path.write_text('### A Pluto.jl notebook ###\n# v0.20.0\nusing Markdown\nusing InteractiveUtils\n# ╔═╡ ebcffdb6-2344-4aa9-98ff-e1c2cc2f251c\nbegin\nwrite("'+str(pidfile)+'", string(getpid()))\n'+('sleep(120)\n' if sleep else '')+'42\nend\n\n# ╔═╡ Cell order:\n# ╠═ebcffdb6-2344-4aa9-98ff-e1c2cc2f251c\n')
 try:
-    until(lambda l:l.startswith('PLUTO_READY='))
+    ready = until(lambda l:l.startswith('PLUTO_READY='))
+    assert urllib.parse.urlsplit(ready[len('PLUTO_READY='):]).hostname == '127.0.0.1'
     with tempfile.TemporaryDirectory(prefix='pluto gui æ ') as d:
         d=pathlib.Path(d); a=d/'slow & notebook.jl'; b=d/'other.jl'; ap=d/'a.pid'; bp=d/'b.pid'
         notebook(a,ap,True); notebook(b,bp,False)
@@ -53,8 +54,10 @@ try:
         assert next(r['pid'] for r in rows if r['id']==aid) == pid
         assert next(r['pid'] for r in rows if r['id']==bid) == bpid
         link=next(r['url'] for r in rows if r['id']==bid)
+        assert urllib.parse.urlsplit(link).hostname == '127.0.0.1'
         assert urllib.request.urlopen(link).status==200
-        send('open',str(b)); until(lambda l:l.startswith('PLUTO_OPEN=')); assert len(rows)==2
+        send('open',str(b)); opened=until(lambda l:l.startswith('PLUTO_OPEN=')); assert len(rows)==2
+        assert urllib.parse.urlsplit(opened[len('PLUTO_OPEN='):]).hostname == '127.0.0.1'
         print('PASS: two isolated notebook workers, secret editor link, Unicode paths, duplicate open reuses notebook',flush=True)
         send('interrupt',aid); until(lambda l:any(r['id']==aid and r['state'].split(' · ')[0] in ('Ready', 'No Process') for r in rows))
         assert alive(bpid)
